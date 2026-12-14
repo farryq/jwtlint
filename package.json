@@ -1,6 +1,6 @@
 {
   "name": "@farryq/jwtlint",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Zero-dependency local JWT security & misconfiguration static auditor — catches alg:none, decode-without-verify, weak secrets, algorithm confusion, ignoreExpiration & sensitive payload claims in CI.",
   "type": "module",
   "license": "MIT",
