@@ -22,3 +22,15 @@ npx @farryq/jwtlint --token "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0."
 
 ## License
 MIT
+
+## CI Baseline Diffing & PR Markdown (v0.2.0)
+
+```bash
+# Snapshot existing findings once
+npx @farryq/jwtlint . --save-baseline .jwtlint-baseline.json
+
+# Fail PRs only on newly introduced issues + emit Markdown summary
+npx @farryq/jwtlint . --baseline .jwtlint-baseline.json --fail-on high --markdown
+```
+
+Supports optional `.jwtlintrc.json` config (`ignoreRules`, `failOn`, `baseline`).
