@@ -51,3 +51,10 @@ Write reports cleanly to disk with `--output report.sarif`, or use directly in G
     fail-on: high
     sarif-file: jwtlint.sarif
 ```
+
+
+## Interactive Browser Companion (100% Offline)
+
+Need to decode and inspect JWT headers & claims visually in your browser without sending tokens to any server?
+- Try **[JWTLens — 100% Offline JWT Debugger](https://jwt.qufengyu.com)**
+- Full-stack repo audit: `npx @farryq/repoguard .`
