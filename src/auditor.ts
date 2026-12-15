@@ -40,6 +40,26 @@ export function auditRawJwtToken(token: string, fileLabel = "<token>"): JwtFindi
         fix: "Reject unsigned tokens and enforce RS256, ES256, or HS256 with a strong secret.",
       });
     }
+    if (typeof header.jku === "string" || typeof header.x5u === "string") {
+      findings.push({
+        file: fileLabel,
+        line: 1,
+        rule: "JWT009-UNTRUSTED-JKU-X5U",
+        severity: "critical",
+        message: "JWT header embeds remote jku/x5u key URL (risks SSRF and attacker-controlled key injection).",
+        fix: "Ignore jku/x5u headers and fetch JWKS only from a hardcoded trusted issuer URL.",
+      });
+    }
+    if (typeof header.kid === "string" && /(?:\.\.[/\\]|['";]|\bUNION\b|\bSELECT\b)/i.test(header.kid)) {
+      findings.push({
+        file: fileLabel,
+        line: 1,
+        rule: "JWT010-KID-INJECTION",
+        severity: "critical",
+        message: `Suspicious JWT 'kid' header "${header.kid.slice(0, 32)}" contains path-traversal or SQLi characters.`,
+        fix: "Validate 'kid' against a strict alphanumeric allowlist (^[A-Za-z0-9_-]{1,64}$) before lookup.",
+      });
+    }
     if (payload.exp === undefined) {
       findings.push({
         file: fileLabel,
@@ -182,6 +202,17 @@ export function lintJwtSource(content: string, fileLabel = "auth.ts"): JwtFindin
         severity: "high",
         message: "Sensitive field embedded inside jwt.sign() payload (JWTs are only base64-encoded, not encrypted).",
         fix: "Remove passwords/PII/secrets from JWT claims.",
+      });
+    }
+
+    if (/\b(?:header|decoded\.header)\.(?:jku|x5u)\b/.test(raw) && /\b(?:fetch|axios|got|get)\s*\(/.test(raw)) {
+      findings.push({
+        file: fileLabel,
+        line: lineNo,
+        rule: "JWT009-UNTRUSTED-JKU-X5U",
+        severity: "critical",
+        message: "Code fetches JWKS/certificate directly from untrusted JWT header.jku or header.x5u.",
+        fix: "Never fetch signing keys from URLs inside an unverified JWT header; pin the issuer JWKS URL.",
       });
     }
   });
